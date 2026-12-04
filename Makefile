@@ -10,7 +10,7 @@ PULL      ?= always
 # NVIDIA runtime refuses to start the container; CUDA minor version compatibility runs it.
 ARCH_ENV  := $(if $(filter aarch64 arm64,$(shell uname -m)),-e NVIDIA_DISABLE_REQUIRE=1)
 
-.PHONY: build build-amd64 build-arm64 login logs push prepare remove start stop
+.PHONY: build build-amd64 build-arm64 login logs progress push prepare remove start stop
 
 build: build-amd64 build-arm64
 
@@ -27,6 +27,9 @@ push: build
 	docker push $(IMAGE)-amd64
 	docker push $(IMAGE)-arm64
 	docker buildx imagetools create -t $(IMAGE) $(IMAGE)-amd64 $(IMAGE)-arm64
+
+progress:
+	@ENV_FILE=$(ENV_FILE) CACHE_DIR=$(CACHE_DIR) ./progress.sh
 
 prepare:
 	@ENV_FILE=$(ENV_FILE) HOST_PORT=$(HOST_PORT) VLLM_PORT=$(VLLM_PORT) NAME=$(CONTAINER) ./prepare.sh

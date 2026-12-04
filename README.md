@@ -29,7 +29,7 @@ The project targets two kinds of hosts:
 - Each host downloads only its own variant: adding arm64 does not make the download bigger on the amd64 server.
 - The registry stores both variants (about 20.7 GB). The first `make push` uploads both; later pushes upload only the changed layer of a few kilobytes.
 - The build machine downloads each platform variant of the base image once and keeps it in the local Docker image store. Later builds use these local copies and download nothing. `docker rmi` of a base image makes the next build download it again.
-- The model weights (about 60 GB, of them about 20 GB of N-gram table) are not in the image. They are downloaded on the first start into `~/.cache/huggingface` on the host and reused after that. The download runs before vLLM starts, and `make logs` shows its progress as `Fetching 55 files: N/55`; vLLM itself downloads without any progress output.
+- The model weights (about 60 GB, of them about 20 GB of N-gram table) are not in the image. They are downloaded on the first start into `~/.cache/huggingface` on the host and reused after that. The download runs before vLLM starts, and `make logs` shows its progress as `Fetching 55 files: N/55`; `make progress` shows it in bytes; vLLM itself downloads without any progress output.
 
 ## Requirements
 
@@ -59,6 +59,7 @@ The API is then available at `https://<DOMAIN>:42424/v1`; the API key is `VLLM_A
 | `make prepare` | Creates `.env` (API key, Hugging Face token, domain), gets the TLS certificate and configures nginx on the host |
 | `make start` | Removes old vLLM containers, pulls the image and starts the container |
 | `make logs` | Follows the container logs |
+| `make progress` | Shows how many bytes of the model are already downloaded into the cache, out of the full size from Hugging Face; stops when the download is complete |
 | `make stop` | Stops the container; the container and its logs are kept |
 | `make remove` | Stops and deletes the container |
 | `make login` | Logs in to the image registry |
