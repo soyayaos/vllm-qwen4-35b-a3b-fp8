@@ -15,7 +15,7 @@ The project targets two kinds of hosts:
 
 - Both platforms use the same base image tag: its arm64 variant is built with kernels for Jetson Thor (sm_110).
 - Jetson Thor has unified memory shared by the CPU and the GPU. The model keeps its N-gram table (about 20.5 GB) in host memory, outside the `GPU_MEMORY_UTILIZATION` share, so the default is lower there to leave memory for the table and the system.
-- The base image uses CUDA 13.2. If vLLM on Jetson Thor fails with a message that the CUDA driver is too old, add `VLLM_ENABLE_CUDA_COMPATIBILITY=1` to `.env`: the image includes the CUDA compatibility libraries. Updating JetPack also fixes it.
+- The base image uses CUDA 13.2, and the JetPack 7 driver reports CUDA 13.0, so the NVIDIA container runtime refuses to start it (`requirements not met: cuda>=13.2`). On arm64 hosts `make start` passes `NVIDIA_DISABLE_REQUIRE=1`, which skips that check: CUDA minor version compatibility lets a 13.2 image run on a 13.0 driver. If vLLM on Jetson Thor fails with a message that the CUDA driver is too old, add `VLLM_ENABLE_CUDA_COMPATIBILITY=1` to `.env`: the image includes the CUDA compatibility libraries. Updating JetPack also fixes it.
 
 `make push` pushes the `latest-amd64` and `latest-arm64` tags and joins them into one `latest` tag that contains both platforms. Docker on each host pulls only the variant for its own platform, so `make start` is the same on both hosts.
 
